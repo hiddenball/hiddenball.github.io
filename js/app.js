@@ -2572,6 +2572,14 @@ function runPlayerPage() {
       iniEl.textContent = String(p.fullName || '').split(/\s+/).filter(Boolean)
         .filter((w, i, a) => i === 0 || i === a.length - 1).map((w) => w[0]).join('').toUpperCase();
     }
+    const photoEl = document.getElementById('player-photo');
+    if (photoEl && !photoEl.dataset.loaded) {
+      const pid = (p && p.id !== undefined && p.id !== null && p.id !== '') ? p.id : qs('id');
+      if (pid) {
+        photoEl.dataset.loaded = '1';
+        setImgWithFallback(photoEl, `https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best,f_png/v1/people/${encodeURIComponent(pid)}/headshot/silo/current.png`);
+      }
+    }
     const bats = p.batSide ? `Bats ${p.batSide}` : null;
     const throws = p.pitchHand ? `Throws ${p.pitchHand}` : null;
     const posName = api && api.primaryPosition && api.primaryPosition.name ? api.primaryPosition.name : null;
