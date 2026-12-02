@@ -3671,7 +3671,7 @@ body.about-page .credit-mark { position: relative; isolation: isolate; }
 .hl__window { position: relative; overflow: hidden; }
 .hl__track {
   display: block;
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1);
   will-change: transform;
 }
 .hl__item {

@@ -1541,7 +1541,7 @@ function runIndexPage() {
       finally { busy = false; }
     }, LIVE_POLL_MS);
   }
-  const TX_ROTATE_MS = 4500;
+  const TX_ROTATE_MS = 6500;
   const TX_TYPE_LABELS = {
     TR: 'Trade', SGN: 'Signed', SFA: 'Signed', REL: 'Released', DES: 'DFA', DFA: 'DFA',
     OPT: 'Optioned', CU: 'Recalled', CLW: 'Claimed', ASG: 'Assigned', SC: 'Status',
