@@ -36,9 +36,13 @@
   </div>
 </header>
 <main>
-  <div class="tx-ticker" id="tx-ticker" role="region" aria-label="Recent transactions" hidden>
-    <div class="tx-track" id="tx-track"></div>
-  </div>
+  <section class="hl" id="tx-ticker" role="region" aria-label="Recent transactions" hidden>
+    <div class="hl__label"><span class="hl__pulse" aria-hidden="true"></span>Latest transactions</div>
+    <div class="hl__window" id="tx-window">
+      <div class="hl__track" id="tx-track"></div>
+    </div>
+    <div class="hl__dots" id="tx-dots" aria-hidden="true"></div>
+  </section>
   <section class="block block--today" id="today-block">
     <h2 class="block__heading" id="today-heading" hidden>Today's games</h2>
     <div id="today-status" class="state-msg" hidden></div>

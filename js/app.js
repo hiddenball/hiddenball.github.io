@@ -1556,7 +1556,9 @@ function runIndexPage() {
   async function loadRecentTransactions(manifest) {
     const ticker = document.getElementById('tx-ticker');
     const track = document.getElementById('tx-track');
-    if (!ticker || !track) return;
+    const win = document.getElementById('tx-window');
+    const dotsEl = document.getElementById('tx-dots');
+    if (!ticker || !track || !win) return;
     const now = new Date();
     let y = now.getFullYear();
     let m = now.getMonth() + 1;
@@ -1580,60 +1582,81 @@ function runIndexPage() {
     const top = collected.slice(0, 10);
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const shortDate = (d) => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d === null || d === undefined ? '' : d));
-      if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return fmtDate(d);
-      const base = `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}`;
-      return Number(m[1]) === now.getFullYear() ? base : `${base}, ${m[1]}`;
+      const mt = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d === null || d === undefined ? '' : d));
+      if (!mt || Number(mt[2]) < 1 || Number(mt[2]) > 12) return fmtDate(d);
+      const base = `${MONTHS[Number(mt[2]) - 1]} ${Number(mt[3])}`;
+      return Number(mt[1]) === now.getFullYear() ? base : `${base}, ${mt[1]}`;
     };
-    const detailHtml = (detail, playerName) => {
-      const name = String(playerName || '');
-      const at = name ? detail.indexOf(name) : -1;
-      if (at < 0) return escapeHtml(detail);
-      return escapeHtml(detail.slice(0, at)) + `<strong>${escapeHtml(name)}</strong>` +
-        escapeHtml(detail.slice(at + name.length));
-    };
-    track.innerHTML = top.map((row, i) => {
+    const itemHtml = (row, hidden) => {
       const [date, typeCode, , playerName, , , description] = row;
       const detail = String(description || playerName || 'Transaction');
       const label = TX_TYPE_LABELS[String(typeCode || '').toUpperCase()];
-      const logo = txIconHtml(typeCode);
-      return `<a class="tx-item${i === 0 ? ' is-active' : ''}" href="${escapeHtml(txPageHref(row))}" aria-hidden="${i === 0 ? 'false' : 'true'}" title="${escapeHtml(detail)}">` +
-        `<span class="tx-logo" aria-hidden="true">${logo}</span>` +
-        `<span class="tx-body">` +
-          `<span class="tx-meta">${label ? `<span class="tx-type">${escapeHtml(label)}</span>` : ''}` +
-          `<span class="tx-date">${escapeHtml(shortDate(date))}</span></span>` +
-          `<span class="tx-text">${detailHtml(detail, playerName)}</span>` +
-        `</span>` +
-        `<span class="tx-go" aria-hidden="true">${TX_GO_ICON}</span></a>`;
-    }).join('');
+      return `<a class="hl__item" href="${escapeHtml(txPageHref(row))}"${hidden ? ' tabindex="-1" aria-hidden="true"' : ''}>` +
+        `<span class="hl__meta">${label ? `<span class="hl__type">${escapeHtml(label)}</span>` : ''}` +
+        `<span class="hl__date">${escapeHtml(shortDate(date))}</span></span>` +
+        `<span class="hl__text">${escapeHtml(detail)}</span>` +
+        `<span class="hl__more">Read story ${TX_GO_ICON}</span></a>`;
+    };
+    const n = top.length;
+    track.innerHTML = top.map((row) => itemHtml(row, false)).join('') + (n > 1 ? itemHtml(top[0], true) : '');
     ticker.hidden = false;
-    const items = Array.from(track.querySelectorAll('.tx-item'));
-    if (items.length < 2) return;
-    const dotsEl = document.createElement('div');
-    dotsEl.className = 'tx-dots';
-    dotsEl.setAttribute('aria-hidden', 'true');
-    dotsEl.innerHTML = items.map((_, i) => `<span class="tx-dot${i === 0 ? ' is-active' : ''}"></span>`).join('');
-    ticker.appendChild(dotsEl);
+    if (n < 2) return;
+    dotsEl.innerHTML = top.map((_, i) => `<span class="hl__dot${i === 0 ? ' is-active' : ''}"></span>`).join('');
     const dots = Array.from(dotsEl.children);
+    const items = Array.from(track.children);
     let idx = 0;
     let paused = false;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setHeight = () => {
+      let h = 0;
+      items.forEach((el) => { h = Math.max(h, el.offsetHeight); });
+      if (h) {
+        win.style.height = h + 'px';
+        items.forEach((el) => { el.style.height = h + 'px'; });
+      }
+    };
+    const place = (i, animate) => {
+      const h = win.offsetHeight;
+      track.style.transition = animate ? '' : 'none';
+      track.style.transform = `translateY(${-i * h}px)`;
+    };
+    const relayout = () => {
+      items.forEach((el) => { el.style.height = ''; });
+      win.style.height = '';
+      setHeight();
+      place(idx, false);
+    };
+    relayout();
+    window.addEventListener('resize', relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout).catch(() => { });
     ticker.addEventListener('mouseenter', () => { paused = true; });
     ticker.addEventListener('mouseleave', () => { paused = false; });
+    ticker.addEventListener('focusin', () => { paused = true; });
+    ticker.addEventListener('focusout', () => { paused = false; });
     let touchTimer = 0;
     ticker.addEventListener('touchstart', () => { paused = true; clearTimeout(touchTimer); }, { passive: true });
     const touchDone = () => { clearTimeout(touchTimer); touchTimer = setTimeout(() => { paused = false; }, 6000); };
     ticker.addEventListener('touchend', touchDone, { passive: true });
     ticker.addEventListener('touchcancel', touchDone, { passive: true });
+    const showDot = (i) => dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+    track.addEventListener('transitionend', (e) => {
+      if (e.target !== track || e.propertyName !== 'transform') return;
+      if (idx >= n) {
+        idx = 0;
+        place(0, false);
+      }
+    });
     setInterval(() => {
       if (paused || document.hidden) return;
-      const next = (idx + 1) % items.length;
-      items[idx].classList.remove('is-active');
-      items[idx].setAttribute('aria-hidden', 'true');
-      dots[idx].classList.remove('is-active');
-      items[next].classList.add('is-active');
-      items[next].setAttribute('aria-hidden', 'false');
-      dots[next].classList.add('is-active');
-      idx = next;
+      if (idx >= n) { idx = 0; place(0, false); void track.offsetHeight; }
+      idx += 1;
+      if (reduce) {
+        if (idx >= n) idx = 0;
+        place(idx, false);
+      } else {
+        place(idx, true);
+      }
+      showDot(idx % n);
     }, TX_ROTATE_MS);
   }
   main();
