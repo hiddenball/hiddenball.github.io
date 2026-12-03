@@ -1,6 +1,5 @@
-/* Fonts: Barlow = text, Barlow Condensed = numbers (loaded for digits and number punctuation only) */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&text=0123456789.%3A%2F%25%2B-%E2%80%93&display=swap');
+/* Font: Inter (same look as Apple's San Francisco / Spotify-style UI fonts), system fonts as fallback */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
   --bg-primary: #0b0d10;
   --bg-secondary: #14181d;
@@ -23,13 +22,13 @@
   --loss:        #ff5c5c;
   --side-a:      #e6e8eb;
   --side-h:      #8d95a1;
-  --font-text: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  --font-num: 'Barlow Condensed', 'Barlow', 'Arial Narrow', Arial, sans-serif;
-  --font-stack: 'Barlow Condensed', 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  --font-display: var(--font-stack);
-  --font-body: var(--font-stack);
-  --font-team: var(--font-stack);
-  --font-brand: var(--font-stack);
+  --font-text: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-num: var(--font-text);
+  --font-stack: var(--font-text);
+  --font-display: var(--font-text);
+  --font-body: var(--font-text);
+  --font-team: var(--font-text);
+  --font-brand: var(--font-text);
   --radius: 10px;
   --radius-sm: 6px;
   --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.22), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
@@ -3856,3 +3855,6 @@ body.about-page .credit-mark { position: relative; isolation: isolate; }
   .site-header .site-nav::-webkit-scrollbar { display: none; }
   .site-header .site-nav a::after { margin-top: 12px; }
 }
+
+/* Numbers: same font, fixed-width digits so columns and scores line up */
+body { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
